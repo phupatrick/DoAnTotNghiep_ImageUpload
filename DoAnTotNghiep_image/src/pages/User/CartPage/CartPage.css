@@ -1,0 +1,143 @@
+.cart-page {
+  padding: 3rem 1rem 6rem;
+}
+
+.cart-page .page-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  margin-bottom: 2rem;
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 3rem;
+}
+
+.cart-items-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cart-item {
+  display: flex;
+  padding: 1.5rem;
+  gap: 1.5rem;
+}
+
+.item-image {
+  width: 100px;
+  height: 120px;
+  background-color: var(--border-color);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.item-info h3 {
+  font-size: 1.1rem;
+  font-family: var(--font-sans);
+}
+
+.item-store {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.qty-btn {
+  padding: 0.5rem 1rem;
+  background: var(--bg-primary);
+  transition: background-color var(--transition-fast);
+}
+
+.qty-btn:hover {
+  background: var(--border-color);
+}
+
+.quantity-control span {
+  padding: 0 1rem;
+  font-weight: 500;
+}
+
+.remove-btn {
+  padding: 0.5rem;
+  background: none;
+  border-radius: 50%;
+}
+
+.item-price {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+/* Summary Box */
+.summary-card {
+  padding: 2rem;
+  position: sticky;
+  top: 100px;
+}
+
+.summary-card h3 {
+  font-size: 1.25rem;
+  font-family: var(--font-sans);
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  color: var(--text-secondary);
+}
+
+.summary-divider {
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 1.5rem 0;
+}
+
+.summary-row.total {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 2rem;
+}
+
+.checkout-btn {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+}

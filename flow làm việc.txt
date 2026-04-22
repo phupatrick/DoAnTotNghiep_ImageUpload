@@ -1,0 +1,95 @@
+1. tạo sơ đồ use case
+2. tạo fontend(react)
+3. tạo backend(python)
+	Cài Flask
+	cài pip install flask flask-cors opencv-python numpy
+	connect api 
+	dung dataset fashion-MNIST
+4. train model Fashion-Mnist
+	pip install tensorflow matplotlib
+	CẦN PHẢI UPDATE: python -m pip install --upgrade pip
+	chạy lại vì phải cài python ver thấp hơn bản 3.11: pip install tensorflow flask flask-cors numpy opencv-python matplotlib
+	install tensorflow flask flask-cors opencv-python numpy
+	vì sử lý khó khan nên phải tách nên bang thư viện: pip install rembg
+
+
+[Lần đầu] node data/index_images.js
+  → Mỗi Product → gửi ảnh lên Python /api/extract-vector
+  → Python trả về vector [128 số]
+  → Lưu vào MongoDB collection HinhAnh
+[Khi search]
+Frontend upload ảnh → POST /api/search (Python)
+  → Trích xuất vector query
+  → Gọi Node.js GET /api/hinh-anh/vectors (lấy tất cả vectors)
+  → Tính cosine similarity
+  → Trả về top-5 {product_id, name, image, score}
+Frontend hiển thị kết quả
+
+
+# 1. Khởi động Python (port 5000)
+cd Backend_image && .\venv\Scripts\python app.py
+# 2. Khởi động Node.js (port 5001)
+cd Backend_nodejs && node server.js
+# 3. Chạy 1 lần để index ảnh vào DB
+cd Backend_nodejs && node data/index_images.js
+
+bộ dataset với với trắng, xàm, và 28x28pixel
+bộ dataset có 60k bộ dữ lieu và 10.000 để test trước khi cho ai vào database
+có 10 nhãn
+tổng 1 hình sẽ có 784 pixel
+
+hình ảnh có 128 điểm vector đặc trưng
+
+FOLLOW LÀM VIỆC CỦA AI
+Tìm file fashion_model.h5 nằm cùng thư mục và tải nó lên bộ nhớ con AI (TensorFlow/Keras).
+Cắt ngọn AI (Feature Extractor):loại bỏ lớp thứ 10 cuối cùng chuyên phân loại phân loại quần áo. Thay vào đó, nó tạo một cái phễu lọc chặn ở lớp Dense(128). Giờ đây, con AI này đã biến thành một "Cỗ máy Ép Vector", chỉ làm nhiệm vụ biến mọi bức ảnh thành list chứa 128 con số.
+giai đoạn 2:
+Nhận hàng: API nhận trực tiếp 1 file ảnh (sắc màu, to nhỏ tuỳ ý) do Admin upload lên.
+preprocess xóa phông nền thừa
+Grayscale Ép màu sắc thành hình xám trắng
+dùng thư viện OpenCV (resize) ảnh về đúng chuẩn 28x28
+giai đoạn 3:
+Ép Vector: Nhét tệp dư liệu 784 điểm ảnh đó vào miệng cái phễu feature_extractor đã làm ở Giao đoạn 1.
+Giai đoạn 4: nhận anh
+Chế biến Query: Ảnh lại đi lặp lại quy trình Tiền xử lý -> Ép Vector giống hệt Giai đoạn 2. Lúc này, hệ thống cầm trong tay rổ 128 con số (Gọi là query_vector), đóng vai trò làm chìa khoá tìm kiếm.
+Gom Data từ DB: Lập tức, vứt một đường link GET gọi sang cổng số 5001 (Cổng của Nodejs): "Ê NodeJS, quăng hết kho chứa 128 vector trên Database qua đây cho tao". NodeJS trả lại 1 danh sách tât cả hình ảnh (ví dụ 1000 túi xách giày dép).
+Chấm Điểm Nhận Diện (Thuật toán Toán học): Hệ thống mở vòng lặp for. Lấy từng cái 128 con số của DB ra, đi lấy cái "Chìa khoá" so với từng cái ổ khoá thông qua phép Toán đại số **`Cosine Similarity
+... so với từng cái ổ khoá thông qua phép Toán đại số Cosine Similarity.
+Xét tuyển và Trả kết quả:
+Sau khi chấm điểm hết 1.000 sản phẩm, hệ thống sắp xếp điểm số từ cao xuống thấp (từ giống nhất đến ít giống nhất).
+Cuối cùng, nó chỉ cắt lấy Top 5 sản phẩm đứng đầu bảng và gửi kết quả này về cho Frontend hiển thị. Người dùng sẽ thấy 5 món đồ có hình dáng tương đồng nhất với mảnh vải/đôi giày họ vừa tải lên.
+
+
+
+Kỹ thuật trích xuất vector
+Kỹ thuật học sâu bằng Mạng Nơ-ron tích chập (CNN - Convolutional Neural Networks): Sử dụng các màng lọc (Filters) thông qua các lớp Conv2D và MaxPooling2D. Nó lấy bức ảnh dạng lưới Pixel (28x28x1) và tự động rà quét để tự học ra các đặc trưng không gian của vật thể (như: cổ áo chữ V, gót nhọn, bo tròn của túi xách) thay vì lập trình thủ công.
+Kỹ thuật cắt ngọn cấu trúc mạng (Model Truncation/Fine-tuning Transfer): Trong quá trình huấn luyện, AI kết thúc bằng lớp phân loại (10 Class). Tuy nhiên, khi xây dựng thành công, ứng dụng đã gỡ bỏ lớp phân loại cuối cùng này, trích xuất "cữ" đầu ra ngay tại lớp sát cuối cùng Dense(128) để hứng trọn vẹn Feature Vector thô.
+
+
+
+
+tính khoảng cacgs
+Để dễ dàng chứng minh trên giấy phép tính đó hoạt động ra sao, mình sẽ thu nhỏ 128 chiều xuống còn 2 chiều (Giống hệt trục tọa độ (x, y) cấp 3) để bạn tính nhẩm được luôn!
+
+Giả sử AI xuất ra Vector đặc trưng chỉ có 2 con số đại diện:
+
+Vector A (Ảnh áo thun bạn vừa Upload): [3, 4]
+Vector B (Áo thun trong Database - Rất giống): [6, 8]
+Vector C (Quần đùi trong Database - Không giống): [4, 0]
+Bây giờ code của bạn dưới backend (
+
+app.py
+) sẽ chạy phép tính Cosine Similarity như thế nào?
+
+1. Tính toán khoảng cách (A so với B)
+Chạy hàm code score = cosine_similarity(A, B)
+
+Công thức sẽ nhẩm 3 thứ sau:
+
+Độ lớn (Chiều dài) của Vector A: Tính bằng Pytago: Căn phi (3^2 + 4^2) = Căn (25) = 5
+Độ lớn (Chiều dài) của Vector B: Căn (6^2 + 8^2) = Căn (100) = 10
+Tích vô hướng (Đem x nhân x, cộng cho y nhân y): 
+
+(3 * 6) + (4 * 8)
+ = 18 + 32 = 50
+👉 Ráp vào công thức Cosine lấy ý số (3) chia cho [ý số (1) nhân ý số (2)]: Score = 50 / (5 * 10) = 50 / 50 = 1.0
