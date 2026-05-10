@@ -1,11 +1,16 @@
 const express = require("express");
 const router = express.Router();
 const Category = require("../models/Category");
+const { getLocalCategories, isLocalMode } = require("../lib/localData");
 
 // @desc    Fetch all categories
 // @route   GET /api/categories
 // @access  Public
 router.get("/", async (req, res) => {
+    if (isLocalMode()) {
+        return res.json(getLocalCategories());
+    }
+
     try {
         const categories = await Category.find({});
         res.json(categories);
@@ -17,6 +22,10 @@ router.get("/", async (req, res) => {
 // tạo mới sản phẩm nha ae
 //  POST /api/categories
 router.post("/", async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(501).json({ message: "Local data mode is read-only" });
+    }
+
     try {
         const { name, description } = req.body;
         
@@ -40,6 +49,10 @@ router.post("/", async (req, res) => {
 // sửa  sản phẩm
 //   PUT /api/categories/:id
 router.put("/:id", async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(501).json({ message: "Local data mode is read-only" });
+    }
+
     try {
         const { name, description } = req.body;
         const category = await Category.findById(req.params.id);
@@ -61,6 +74,10 @@ router.put("/:id", async (req, res) => {
 // xóa sản phẩm
 //  DELETE /api/categories/:id
 router.delete("/:id", async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(501).json({ message: "Local data mode is read-only" });
+    }
+
     try {
         const category = await Category.findById(req.params.id);
         

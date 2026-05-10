@@ -14,14 +14,29 @@ CORS(app)
 
 NODE_API = "http://localhost:5001"
 
+class LegacyDense(tf.keras.layers.Dense):
+    @classmethod
+    def from_config(cls, config):
+        config = dict(config)
+        config.pop("quantization_config", None)
+        return cls(**config)
+
 # Tải model
 model_path = os.path.join(os.path.dirname(__file__), "fashion_model.h5")
 if os.path.exists(model_path):
-    model = tf.keras.models.load_model(model_path)
-    print("Đã tải model thành công!")
+    try:
+        model = tf.keras.models.load_model(
+            model_path,
+            custom_objects={"Dense": LegacyDense},
+            compile=False,
+        )
+        print("Model loaded successfully.")
+    except Exception as exc:
+        model = None
+        print(f"Model load failed: {exc}")
 else:
     model = None
-    print("Không tìm thấy file fashion_model.h5!")
+    print("fashion_model.h5 not found.")
 
 # Tạo feature extractor: lấy output của layer Dense(128) — lớp áp cuối
 # layer[-2] = Dense(128, relu), layer[-1] = Dense(10, softmax)
@@ -40,7 +55,7 @@ if model is not None:
             inputs=model.inputs,
             outputs=model.layers[-2].output
         )
-    print(f"Feature extractor sẵn sàng! Dims: {model.layers[-2].output.shape[-1]}")
+    print(f"Feature extractor ready. Dims: {model.layers[-2].output.shape[-1]}")
 
 def preprocess_image(img_bytes):
     """Tiền xử lý ảnh: tách nền, crop, resize 28x28, invert, normalize."""
@@ -117,7 +132,7 @@ def extract_vector():
             "success": True
         })
     except Exception as e:
-        print(f"Lỗi extract vector: {str(e)}")
+        print(f"Extract vector error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route("/api/search", methods=["POST"])
@@ -196,7 +211,7 @@ def search():
                 "total_relevant": total_relevant_in_db
             }
 
-        print(f"Tìm thấy {len(scored)} ảnh, trả về top {len(top5)}")
+        print(f"Found {len(scored)} images, returning top {len(top5)}")
         
         response_data = {
             "results": top5,
@@ -210,7 +225,7 @@ def search():
         return jsonify(response_data)
 
     except Exception as e:
-        print(f"Lỗi search: {str(e)}")
+        print(f"Search error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":

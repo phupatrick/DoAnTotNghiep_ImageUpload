@@ -7,6 +7,7 @@ const path = require("path");
 const fs = require("fs");
 const axios = require("axios");
 const FormData = require("form-data");
+const { getLocalProducts, isLocalMode } = require("../lib/localData");
 
 const PYTHON_URL = "http://localhost:5000";
 
@@ -62,6 +63,13 @@ const upload = multer({ storage });
 // lấy ra tất cả sản phẩm
 //   GET /api/products
 router.get("/", async (req, res) => {
+    if (isLocalMode()) {
+        const { category } = req.query;
+        const products = getLocalProducts();
+        const filtered = category ? products.filter((product) => product.category === category) : products;
+        return res.json(filtered);
+    }
+
     try {
         const { category } = req.query;
         const query = category ? { category } : {};
@@ -75,6 +83,10 @@ router.get("/", async (req, res) => {
 // tạo mới sản phẩm
 //  POST /api/products
 router.post("/", upload.single("image"), async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(501).json({ message: "Local data mode is read-only" });
+    }
+
     try {
         const { name, description, category, price, stock } = req.body;
         const image = req.file ? `/uploads/${req.file.filename}` : req.body.image;
@@ -105,6 +117,10 @@ router.post("/", upload.single("image"), async (req, res) => {
 // PUT /api/products/:id
 
 router.put("/:id", upload.single("image"), async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(501).json({ message: "Local data mode is read-only" });
+    }
+
     try {
         const { name, description, category, price, stock } = req.body;
         const product = await Product.findById(req.params.id);
@@ -138,6 +154,10 @@ router.put("/:id", upload.single("image"), async (req, res) => {
 // xóa sản phẩm
 //   DELETE /api/products/:id
 router.delete("/:id", async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(501).json({ message: "Local data mode is read-only" });
+    }
+
     try {
         const product = await Product.findById(req.params.id);
         

@@ -1,6 +1,11 @@
 const mongoose = require("mongoose");
 
 const connectDB = async () => {
+    if (!process.env.MONGO_URI) {
+        console.warn("MONGO_URI missing. Running in local data mode.");
+        return null;
+    }
+
     try {
         const conn = await mongoose.connect(process.env.MONGO_URI, {
             // Options are deprecated in latest mongoose but added for safety
@@ -8,9 +13,10 @@ const connectDB = async () => {
         });
 
         console.log(`MongoDB Connected: ${conn.connection.host}`);
+        return conn;
     } catch (error) {
-        console.error(`Error: ${error.message}`);
-        process.exit(1);
+        console.warn(`MongoDB connection failed. Falling back to local data mode: ${error.message}`);
+        return null;
     }
 };
 
